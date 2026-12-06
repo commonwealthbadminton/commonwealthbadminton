@@ -219,6 +219,11 @@ footer{padding:clamp(80px,10vw,144px) 0 clamp(56px,6vw,88px)}
 .feat .glass{min-width:0}
 @media(max-width:480px){.glass .rows>div{grid-template-columns:minmax(0,1fr);gap:4px;padding:18px 0}}
 @media(max-width:1100px){.feat .two{grid-template-columns:minmax(0,1fr);row-gap:clamp(56px,8vw,88px)}}
+/* ===== packet link + instagram section ===== */
+.pk{margin:0 0 20px}.pk .btn{font-size:15px;font-weight:600;letter-spacing:.08em}.pknote{font-size:15px;margin:0 0 clamp(40px,5vw,64px)}
+.igh{font:600 clamp(13px,1.2vw,15px)/1.4 var(--sans);letter-spacing:.16em;margin:0 0 clamp(28px,3.4vw,48px);opacity:.8}
+.ig-handle{font:400 clamp(52px,10.5vw,152px)/.95 var(--serif);letter-spacing:-.04em;margin:0 0 clamp(28px,3.4vw,44px);overflow-wrap:anywhere}
+.ig .tsd{font:400 clamp(20px,2.4vw,30px)/1.35 var(--serif);max-width:30ch;margin:0 0 clamp(48px,6vw,80px);opacity:.85}
 </style>
 </head>
 <body>
@@ -239,7 +244,8 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAKACAIAAACDr150
 const ORG = {
   name: "Commonwealth Badminton",
   about: "Commonwealth Badminton organizes tournaments and events for high school badminton players. Every event has its own page for information, registration, teams and results.",
-  motto: "Honor, sportsmanship, character."
+  motto: "Honor, sportsmanship, character.",
+  instagram: { handle: "@chsi.2027", url: "https://www.instagram.com/chsi.2027/" }
 };
 const STAFF = [
   { role: "Founder / Lead Organizer", name: "Tenzin Rigsang Yarchim" },
@@ -361,7 +367,8 @@ const TOURNAMENTS = [{
     ["Can I enter without a team?", "Yes, as an individual athlete, by using the individual athlete form. Admission is not guaranteed: you are placed on a third party roster and teams choose whether to accept you."],
     ["What if my school can’t field a full team?", "It may pair up with another high school if at least 3 players come from each school. The tournament organizer pairs merged teams after registration."],
     ["How do I pay the entry fee?", "Teams may bring one check for the whole team; individuals may bring cash. Online payment is not accepted."],
-    ["What if I arrive without the fee or the waiver?", "Participants without dues may enter but cannot play matches. Organizers may reject athletes who do not have a physical copy of the waiver."]
+    ["What if I arrive without the fee or the waiver?", "Participants without dues may enter but cannot play matches. Organizers may reject athletes who do not have a physical copy of the waiver."],
+    ["Can one school have two teams competing in different divisions?", "Yes. A school may enter teams in multiple divisions, provided that each team meets the minimum player requirements for its respective division."]
   ],
   registration: {
     contact: { lead: "Rigsang Yarchim", phone: "781-835-5210", email: "rigsangyarchim@gmail.com", instagram: "rigsang_y" },
@@ -371,6 +378,7 @@ const TOURNAMENTS = [{
     { id: "waiver", label: "[CHSI] Waiver and Release of Liability", url: "https://docs.google.com/document/d/1hwuMxqh_FGgGB03XBtKOtVfBHHbVxEESCWYOKxt9G1o/edit?usp=sharing" },
     { id: "rosters", label: "2026–2027 team rosters (Google Sheet)", url: "https://docs.google.com/spreadsheets/d/1JKHynv_XSaW8Fym-q1uAmgyae7aqjpJAqgdkvMOQSa4/edit?gid=0#gid=0" },
     { id: "rules", label: "Badminton rules guide (Olympics.com)", url: "https://www.olympics.com/en/news/badminton-guide-how-to-play-rules-olympic-history" },
+    { id: "packet", label: "Official information packet", url: null }, // TODO: paste the official information packet URL here (must start with https://). The link and its note stay hidden until it is set.
     { id: "bracket", label: "Overall league bracket", url: null }
   ],
   // Confirmed rosters only, e.g. { school: "School name", players: ["First Last", "First Last"] }
@@ -398,6 +406,9 @@ const regTxt = () => "Teams register through the lead organizer. Individual athl
 const tsx = sw => sw
   ? `<section class="block inv ts"><div class="wrap"><p class="lab">${sw.name}, ${long(sw)}</p><h2 class="huge">Follow the tournament.</h2><p class="tsd">Access tournament draws, match schedules, results, and live updates.</p><p><a class="btn tsbtn" href="${sw.tournamentSoftware.url}" target="_blank" rel="noopener noreferrer">OPEN TOURNAMENT SOFTWARE${ARROW}<span class="sr"> (opens in a new tab)</span></a></p></div></section>`
   : `<section class="block ts quiet"><div class="wrap"><h2 class="big">Follow the tournament.</h2><p class="tsd">Draws, match schedules and results will be available through Tournament Software once the official page is published.</p><p><span class="btn off" aria-disabled="true">Tournament Software is not yet available</span></p></div></section>`;
+const packetBlock = t => /^https:\/\//.test(link(t, "packet") || "")
+  ? `<p class="pk"><a class="btn" href="${link(t, "packet")}" target="_blank" rel="noopener noreferrer">OFFICIAL INFORMATION PACKET${ARROW}<span class="sr"> (opens in a new tab)</span></a></p><p class="mute pknote">All tournament information presented on this website is referenced from the official information packet.</p>` : "";
+const igSection = () => `<section class="block inv ig"><div class="wrap"><h2 class="igh">FOLLOW US ON INSTAGRAM</h2><p class="ig-handle">${ORG.instagram.handle}</p><p class="tsd">Follow our official Instagram account.</p><p><a class="btn tsbtn" href="${ORG.instagram.url}" target="_blank" rel="noopener noreferrer">FOLLOW ON INSTAGRAM${ARROW}<span class="sr"> (opens in a new tab)</span></a></p></div></section>`;
 const bento = t => {
   const f = k => (t.facts.find(x => x[0] === k) || [])[1];
   const T = [["Date", `<span class="big">${dfmt(t, { month: "long", day: "numeric" })}</span>${dfmt(t, { weekday: "long" })}, ${dfmt(t, { year: "numeric" })}`, "w2"],
@@ -458,7 +469,7 @@ const V = {
     ${sw ? "" : tsx()}<section class="block"><div class="wrap"><h2 class="big gap">Upcoming events</h2>
       ${up.length ? up.map(ev).join("") : '<p class="empty">No events are scheduled right now. New tournaments will be listed here as they are announced.</p>'}
       ${past.length ? `<h2 class="big gap sp">Past events</h2>${past.map(ev).join("")}` : ""}
-    </div></section>`;
+    </div></section>${igSection()}`;
   },
 
   info(s) {
@@ -467,7 +478,7 @@ const V = {
       { id: "dates", title: "Important dates", html: deadlines(t) },
       ...(t.results ? [{ id: "results", title: "Results", html: rows(t.results.map(r => [r.place, r.team])) }] : []),
       { id: "faq", title: "Frequently asked questions", html: t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("") },
-      { id: "links", title: "Links", html: rows(t.links.filter(l => l.id !== "waiver" && l.id !== "rosters").map(l => [l.label, l.url ? `<a href="${l.url}" target="_blank" rel="noopener noreferrer">Open<span class="sr"> ${l.label} (opens in a new tab)</span></a>` : '<span class="mute">Coming soon</span>']))}];
+      { id: "links", title: "Links", html: packetBlock(t) + rows(t.links.filter(l => !["waiver", "rosters", "packet"].includes(l.id)).map(l => [l.label, l.url ? `<a href="${l.url}" target="_blank" rel="noopener noreferrer">Open<span class="sr"> ${l.label} (opens in a new tab)</span></a>` : '<span class="mute">Coming soon</span>']))}];
     return `<div class="wrap page">${head("info", t, t.name, `${long(t)}. ${t.venue.name}, ${t.venue.address}.`)}${bento(t)}${live(t) ? `<p class="btns">${swBtn(t)}</p>` : ""}
       <div class="cols"><nav class="toc" aria-label="On this page">${secs.map(x => `<button type="button" data-go="sec-${x.id}">${x.title}</button>`).join("")}</nav>
       <div>${secs.map(x => `<section class="sec" id="sec-${x.id}"><h2>${x.title}</h2>${x.html}</section>`).join("")}
@@ -522,7 +533,7 @@ const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.
 if (io && !reduce) document.documentElement.classList.add("js");
 function reveal() {
   if (!io || reduce) return;
-  document.querySelectorAll("main .sec,main .tile,main .ev,main .two>*,main .school,main .staff>div,main .col,main details,main .cta,main .glass,main .ts .wrap,main .about h2,main .about .abody").forEach((el, i) => {
+  document.querySelectorAll("main .sec,main .tile,main .ev,main .two>*,main .school,main .staff>div,main .col,main details,main .cta,main .glass,main .ts .wrap,main .ig .wrap,main .about h2,main .about .abody").forEach((el, i) => {
     el.classList.add("rv"); el.style.setProperty("--d", i % 4); io.observe(el);
   });
 }
